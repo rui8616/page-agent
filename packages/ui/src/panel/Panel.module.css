@@ -679,3 +679,15 @@
 		box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
 	}
 }
+
+/* Accessibility: silence all panel motion for users who request reduced motion.
+   Status remains readable via color/text; JS-driven state changes still apply. */
+@media (prefers-reduced-motion: reduce) {
+	.wrapper,
+	.wrapper *,
+	.wrapper *::before,
+	.wrapper *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
