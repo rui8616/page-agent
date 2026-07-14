@@ -16,6 +16,10 @@ const enUS = {
 			expand: 'Expand history',
 			collapse: 'Collapse history',
 			step: 'Step {{number}}',
+			voiceStart: 'Voice input',
+			voiceStop: 'Stop listening',
+			voiceListening: 'Listening...',
+			voiceDenied: 'Microphone permission denied',
 		},
 		tools: {
 			clicking: 'Clicking element [{{index}}]...',
@@ -64,6 +68,10 @@ const zhCN = {
 			expand: '展开历史',
 			collapse: '收起历史',
 			step: '步骤 {{number}}',
+			voiceStart: '语音输入',
+			voiceStop: '停止录音',
+			voiceListening: '正在聆听...',
+			voiceDenied: '麦克风权限被拒绝',
 		},
 		tools: {
 			clicking: '正在点击元素 [{{index}}]...',
