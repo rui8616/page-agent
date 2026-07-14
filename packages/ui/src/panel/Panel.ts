@@ -60,6 +60,8 @@ export class Panel {
 	#voiceState: SpeechInputState = 'idle'
 	/** Placeholder set by #showInputArea(), restored after a transient voice status message */
 	#basePlaceholder = ''
+	/** Swap duration resolved from --text-swap-dur; falls back for test envs without CSS */
+	#textSwapDur = 150
 
 	// Event handlers (bound for removal)
 	#onStatusChange = () => this.#handleStatusChange()
@@ -94,6 +96,11 @@ export class Panel {
 		this.#inputSection = this.#wrapper.querySelector(`.${styles.inputSectionWrapper}`)!
 		this.#taskInput = this.#wrapper.querySelector(`.${styles.taskInput}`)!
 		this.#micButton = this.#wrapper.querySelector(`.${styles.micButton}`)
+
+		const swapDur = parseFloat(
+			getComputedStyle(this.#statusText).getPropertyValue('--text-swap-dur')
+		)
+		if (swapDur > 0) this.#textSwapDur = swapDur
 
 		if (this.#micButton) {
 			this.#speechInput = new SpeechInput(this.#resolveVoiceInputLang(), {
@@ -482,7 +489,7 @@ export class Panel {
 			<div class="${styles.header}">
 				<div class="${styles.statusSection}">
 					<div class="${styles.indicator} ${styles.thinking}"></div>
-					<div class="${styles.statusText}">${this.#i18n.t('ui.panel.ready')}</div>
+					<div class="${styles.statusText} ${styles['t-text-swap']}">${this.#i18n.t('ui.panel.ready')}</div>
 				</div>
 				<div class="${styles.controls}">
 					<button class="${styles.controlButton} ${styles.expandButton}" title="${this.#i18n.t('ui.panel.expand')}">
@@ -577,10 +584,10 @@ export class Panel {
 	 * Start periodic header update loop
 	 */
 	#startHeaderUpdateLoop(): void {
-		// Check every 450ms (same as total animation duration)
+		// Poll at 3x the swap duration (full exit+enter cycle plus headroom)
 		this.#headerUpdateTimer = setInterval(() => {
 			this.#checkAndUpdateHeader()
-		}, 450)
+		}, this.#textSwapDur * 3)
 	}
 
 	/**
@@ -615,27 +622,22 @@ export class Panel {
 	}
 
 	/**
-	 * Animate text change with fade out/in effect
+	 * Three-phase text swap (transitions-dev 04-text-states-swap):
+	 * exit up with blur -> swap textContent below the baseline -> enter back to rest.
 	 */
 	#animateTextChange(newText: string): void {
 		this.#isAnimating = true
-
-		// Fade out current text
-		this.#statusText.classList.add(styles.fadeOut)
-
+		this.#statusText.classList.add(styles['is-exit'])
 		setTimeout(() => {
-			// Update text content
 			this.#statusText.textContent = newText
-
-			// Fade in new text
-			this.#statusText.classList.remove(styles.fadeOut)
-			this.#statusText.classList.add(styles.fadeIn)
-
+			this.#statusText.classList.remove(styles['is-exit'])
+			this.#statusText.classList.add(styles['is-enter-start'])
+			void this.#statusText.offsetHeight // force reflow so the next change transitions
+			this.#statusText.classList.remove(styles['is-enter-start'])
 			setTimeout(() => {
-				this.#statusText.classList.remove(styles.fadeIn)
 				this.#isAnimating = false
-			}, 300)
-		}, 150) // Half the duration of fade out animation
+			}, this.#textSwapDur)
+		}, this.#textSwapDur)
 	}
 
 	#updateStatusIndicator(
