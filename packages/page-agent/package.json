@@ -49,6 +49,7 @@
     "scripts": {
         "build": "vite build && npm run build:demo",
         "build:demo": "vite build --config vite.iife.config.js",
+        "build:bundle": "vite build --config vite.bundle.config.js && node -e \"require('fs').copyFileSync('src/PageAgent.bundle.d.ts', 'dist/bundle/PageAgent.d.ts')\"",
         "dev:demo": "concurrently \"vite build --config vite.iife.config.js --watch\" \"npx serve dist/iife -p 5174\"",
         "prepublishOnly": "node ../../scripts/pre-publish.js",
         "postpublish": "node ../../scripts/post-publish.js"
