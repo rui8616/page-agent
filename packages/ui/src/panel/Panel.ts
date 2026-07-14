@@ -487,7 +487,7 @@ export class Panel {
 					<div class="${styles.historyItem}">
 						<div class="${styles.historyContent}">
 							<span class="${styles.statusIcon}">🧠</span>
-							<span>${this.#i18n.t('ui.panel.waitingPlaceholder')}</span>
+							<span class="${styles['t-shimmer']}" data-text="${this.#i18n.t('ui.panel.waitingPlaceholder')}">${this.#i18n.t('ui.panel.waitingPlaceholder')}</span>
 						</div>
 					</div>
 				</div>

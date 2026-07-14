@@ -47,3 +47,16 @@ describe('Panel status text swap', () => {
 		expect(statusText.textContent).toBe('boom')
 	})
 })
+
+describe('waiting placeholder shimmer', () => {
+	afterEach(() => {
+		document.body.innerHTML = ''
+	})
+
+	it('mirrors the placeholder text into data-text for the shimmer layer', () => {
+		const panel = new Panel(new FakeAgent(), {})
+		const shimmer = panel.wrapper.querySelector('[data-text]')!
+		expect(shimmer.getAttribute('data-text')).toBe('Waiting for task to start...')
+		expect(shimmer.textContent).toBe('Waiting for task to start...')
+	})
+})
