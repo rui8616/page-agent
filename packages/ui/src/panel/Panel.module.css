@@ -25,10 +25,71 @@
 	--color-3: rgb(255, 87, 51);
 	--color-4: rgb(255, 214, 0);
 
+	/* transitions-dev motion tokens — scoped to the panel root (this is a
+	   library injected into host pages; :root would leak into the host) */
+	/* Durations */
+	--duration-stagger: 40ms;
+	--duration-micro: 80ms;
+	--duration-quick: 150ms;
+	--duration-fast: 250ms;
+	--duration-medium: 350ms;
+	--duration-slow: 400ms;
+	--duration-very-slow: 500ms;
+	/* Easings */
+	--ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: ease-in-out;
+	--ease-out: ease-out;
+	--ease-linear: linear;
+	--ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+	--ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+	/* Distances */
+	--distance-micro: 4px;
+	--distance-small: 6px;
+	--distance-base: 8px;
+	--distance-medium: 12px;
+	--distance-large: 30px;
+	/* Scales */
+	--scale-large: 0.96;
+	--scale-medium: 0.97;
+	--scale-small: 0.98;
+	--scale-tiny: 0.99;
+	/* Blur */
+	--blur-small: 2px;
+	--blur-medium: 3px;
+	--blur-large: 8px;
+
+	/* Text states swap */
+	--text-swap-dur: 150ms;
+	--text-swap-translate-y: 4px;
+	--text-swap-blur: 2px;
+	--text-swap-ease: ease-in-out;
+
+	/* Icon swap */
+	--icon-swap-dur: 250ms;
+	--icon-swap-blur: 2px;
+	--icon-swap-start-scale: 0.25;
+	--icon-swap-ease: ease-in-out;
+
+	/* Panel reveal */
+	--panel-open-dur: 400ms;
+	--panel-close-dur: 350ms;
+	--panel-translate-y: 100px;
+	--panel-blur: 2px;
+	--panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* Shimmer text (panel is dark-themed: light-on-dark colors) */
+	--shimmer-dur: 2000ms;
+	--shimmer-base: rgba(255, 255, 255, 0.55);
+	--shimmer-highlight: #ffffff;
+	--shimmer-band: 400%;
+	--shimmer-ease: linear;
+
 	width: var(--width);
 	height: var(--height);
 
-	transition: all 0.3s ease-in-out;
+	transition:
+		opacity var(--duration-fast) var(--ease-smooth-out),
+		transform var(--duration-fast) var(--ease-smooth-out);
 
 	/* 响应式设计 */
 	@media (max-width: 480px) {
@@ -62,7 +123,7 @@
 				var(--color-2),
 				var(--color-1)
 			);
-			animation: mask-running 2s linear infinite;
+			animation: mask-running 2s var(--ease-linear) infinite;
 		}
 		&::after {
 			content: '';
@@ -80,7 +141,7 @@
 				var(--color-1),
 				var(--color-2)
 			);
-			animation: mask-running 2s linear infinite;
+			animation: mask-running 2s var(--ease-linear) infinite;
 			animation-delay: 1s;
 		}
 	}
@@ -92,6 +153,38 @@
 	}
 	to {
 		transform: translateX(100%);
+	}
+}
+
+/* transitions-dev: text states swap (04-text-states-swap.md)
+   Declared before .header so .statusText's own display: flex (needed for
+   vertical centering) wins the cascade over this snippet's inline-block. */
+.t-text-swap {
+	display: inline-block;
+	transform: translateY(0);
+	filter: blur(0);
+	opacity: 1;
+	transition:
+		transform var(--text-swap-dur) var(--text-swap-ease),
+		filter var(--text-swap-dur) var(--text-swap-ease),
+		opacity var(--text-swap-dur) var(--text-swap-ease);
+	will-change: transform, filter, opacity;
+}
+.t-text-swap.is-exit {
+	transform: translateY(calc(var(--text-swap-translate-y) * -1));
+	filter: blur(var(--text-swap-blur));
+	opacity: 0;
+}
+.t-text-swap.is-enter-start {
+	transform: translateY(var(--text-swap-translate-y));
+	filter: blur(var(--text-swap-blur));
+	opacity: 0;
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.t-text-swap {
+		transition: none !important;
 	}
 }
 
@@ -168,20 +261,11 @@
 			font-size: 12px;
 			line-height: 1;
 			font-weight: 500;
-			transition: all 0.3s ease-in-out;
 			position: relative;
 			overflow: hidden;
 			display: flex;
 			align-items: center;
 			min-height: 24px; /* 确保垂直居中 */
-
-			&.fadeOut {
-				animation: statusTextFadeOut 0.3s ease forwards;
-			}
-
-			&.fadeIn {
-				animation: statusTextFadeIn 0.3s ease forwards;
-			}
 		}
 	}
 
@@ -221,28 +305,6 @@
 	}
 }
 
-@keyframes statusTextFadeIn {
-	0% {
-		opacity: 0;
-		transform: translateY(5px);
-	}
-	100% {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes statusTextFadeOut {
-	0% {
-		opacity: 1;
-		transform: translateY(0);
-	}
-	100% {
-		opacity: 0;
-		transform: translateY(-5px);
-	}
-}
-
 .historySectionWrapper {
 	position: absolute;
 	width: var(--history-width);
@@ -254,7 +316,9 @@
 	visibility: collapse;
 	overflow: hidden;
 
-	transition: all 0.2s;
+	transition:
+		padding-top 0.2s,
+		visibility 0.2s;
 
 	background: rgba(2, 0, 20, 0.5);
 	/* background: rgba(186, 186, 186, 0.2); */
@@ -456,7 +520,6 @@
 					font-size: 12px;
 					flex-shrink: 0;
 					line-height: 1;
-					transition: all 0.3s ease;
 				}
 
 				.reflectionLines {
@@ -543,12 +606,12 @@
 	left: var(--side-space);
 	z-index: -1;
 
-	visibility: visible;
 	overflow: hidden;
 
 	height: 48px;
 
-	transition: all 0.2s;
+	/* Slide out from behind the header rather than transitions-dev's default 100px travel */
+	--panel-translate-y: -16px;
 
 	background: rgba(186, 186, 186, 0.2);
 	backdrop-filter: blur(10px);
@@ -558,11 +621,6 @@
 
 	border: 2px solid rgba(255, 255, 255, 0.3);
 	box-shadow: 0 1px 16px rgba(0, 0, 0, 0.4);
-
-	&.hidden {
-		visibility: collapse;
-		height: 0;
-	}
 
 	.inputSection {
 		display: flex;
@@ -581,7 +639,10 @@
 			height: 28px;
 			line-height: 1;
 			outline: none;
-			transition: all 0.2s ease;
+			transition:
+				background 0.2s ease,
+				border-color 0.2s ease,
+				box-shadow 0.2s ease;
 
 			/* text-shadow: 0 0 2px rgba(255, 255, 255, 0.8); */
 
@@ -612,7 +673,9 @@
 			justify-content: center;
 			font-size: 13px;
 			line-height: 1;
-			transition: all 0.2s ease;
+			transition:
+				background 0.2s ease,
+				border-color 0.2s ease;
 
 			&:hover {
 				background: rgba(255, 255, 255, 0.6);
@@ -635,5 +698,120 @@
 	}
 	50% {
 		box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+	}
+}
+
+/* transitions-dev: icon swap (09-icon-swap.md) */
+.t-icon-swap {
+	position: relative;
+	display: inline-grid;
+}
+.t-icon-swap .t-icon {
+	grid-area: 1 / 1;
+	transition:
+		opacity var(--icon-swap-dur) var(--icon-swap-ease),
+		filter var(--icon-swap-dur) var(--icon-swap-ease),
+		transform var(--icon-swap-dur) var(--icon-swap-ease);
+	will-change: opacity, filter, transform;
+}
+.t-icon-swap[data-state='a'] .t-icon[data-icon='a'],
+.t-icon-swap[data-state='b'] .t-icon[data-icon='b'] {
+	opacity: 1;
+	filter: blur(0);
+	transform: scale(1);
+}
+.t-icon-swap[data-state='a'] .t-icon[data-icon='b'],
+.t-icon-swap[data-state='b'] .t-icon[data-icon='a'] {
+	opacity: 0;
+	filter: blur(var(--icon-swap-blur));
+	transform: scale(var(--icon-swap-start-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.t-icon-swap .t-icon {
+		transition: none !important;
+	}
+}
+
+/* transitions-dev: panel reveal (07-panel-reveal.md) */
+.t-panel-slide {
+	transform: translateY(var(--panel-translate-y));
+	opacity: 0;
+	filter: blur(var(--panel-blur));
+	pointer-events: none;
+	transition:
+		transform var(--panel-close-dur) var(--panel-ease),
+		opacity var(--panel-close-dur) var(--panel-ease),
+		filter var(--panel-close-dur) var(--panel-ease);
+	will-change: transform, opacity, filter;
+}
+.t-panel-slide[data-open='true'] {
+	transform: translateY(0);
+	opacity: 1;
+	filter: blur(0);
+	pointer-events: auto;
+	transition:
+		transform var(--panel-open-dur) var(--panel-ease),
+		opacity var(--panel-open-dur) var(--panel-ease),
+		filter var(--panel-open-dur) var(--panel-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.t-panel-slide {
+		transition: none !important;
+	}
+}
+
+/* transitions-dev: shimmer text (15-shimmer-text.md) */
+.t-shimmer {
+	position: relative;
+	display: inline-block;
+	color: var(--shimmer-base);
+}
+.t-shimmer::before {
+	content: attr(data-text);
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image: linear-gradient(
+		90deg,
+		transparent 0%,
+		transparent 40%,
+		var(--shimmer-highlight) 50%,
+		transparent 60%,
+		transparent 100%
+	);
+	background-size: var(--shimmer-band) 100%;
+	background-repeat: no-repeat;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	animation: t-shimmer var(--shimmer-dur) var(--shimmer-ease) infinite;
+}
+@keyframes t-shimmer {
+	0% {
+		background-position: 100% 0;
+	}
+	100% {
+		background-position: 0% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.t-shimmer::before {
+		animation: none !important;
+	}
+}
+
+/* Accessibility: silence all panel motion for users who request reduced motion.
+   Status remains readable via color/text; JS-driven state changes still apply. */
+@media (prefers-reduced-motion: reduce) {
+	.wrapper,
+	.wrapper *,
+	.wrapper *::before,
+	.wrapper *::after {
+		animation: none !important;
+		transition: none !important;
 	}
 }

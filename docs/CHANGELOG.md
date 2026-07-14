@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Voice input (fork-only)** - Added a microphone button to the panel that dictates tasks and `ask_user` answers via the Web Speech API. Opt-in via the `voiceInput` panel config; silently disabled on unsupported browsers (e.g. Firefox). Not upstreamed - core maintainers prefer this stay in community forks, see [discussion #293](https://github.com/alibaba/page-agent/discussions/293).
 - **Japanese language support (fork-only)** - Added ja-JP panel UI translations and agent working language. Voice input follows the panel language, so `language: 'ja-JP'` alone enables Japanese dictation.
+- **Panel motion polish (fork-only)** - Standardized panel animations on transitions-dev motion tokens (header text swap, icon cross-fade, input-area slide, waiting-text shimmer), removed `transition: all` usages, and silenced all panel motion under `prefers-reduced-motion`.
 
 ## [1.12.0] - 2026-07-09
 
