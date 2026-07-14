@@ -43,6 +43,8 @@ export class Panel {
 	#historySection: HTMLElement
 	#expandButton: HTMLElement
 	#actionButton: HTMLElement
+	#actionIconSwap: HTMLElement
+	#expandIconSwap: HTMLElement
 	#inputSection: HTMLElement
 	#taskInput: HTMLInputElement
 	#micButton: HTMLElement | null
@@ -93,6 +95,8 @@ export class Panel {
 		this.#historySection = this.#wrapper.querySelector(`.${styles.historySection}`)!
 		this.#expandButton = this.#wrapper.querySelector(`.${styles.expandButton}`)!
 		this.#actionButton = this.#wrapper.querySelector(`.${styles.stopButton}`)!
+		this.#actionIconSwap = this.#actionButton.querySelector(`.${styles['t-icon-swap']}`)!
+		this.#expandIconSwap = this.#expandButton.querySelector(`.${styles['t-icon-swap']}`)!
 		this.#inputSection = this.#wrapper.querySelector(`.${styles.inputSectionWrapper}`)!
 		this.#taskInput = this.#wrapper.querySelector(`.${styles.taskInput}`)!
 		this.#micButton = this.#wrapper.querySelector(`.${styles.micButton}`)
@@ -142,10 +146,10 @@ export class Panel {
 
 		// Morph action button: running = stop (■), not running = close (X)
 		if (status === 'running') {
-			this.#actionButton.textContent = '■'
+			this.#actionIconSwap.setAttribute('data-state', 'a')
 			this.#actionButton.title = this.#i18n.t('ui.panel.stop')
 		} else {
-			this.#actionButton.textContent = 'X'
+			this.#actionIconSwap.setAttribute('data-state', 'b')
 			this.#actionButton.title = this.#i18n.t('ui.panel.close')
 		}
 
@@ -493,10 +497,16 @@ export class Panel {
 				</div>
 				<div class="${styles.controls}">
 					<button class="${styles.controlButton} ${styles.expandButton}" title="${this.#i18n.t('ui.panel.expand')}">
-						▼
+						<span class="${styles['t-icon-swap']}" data-state="a">
+							<span class="${styles['t-icon']}" data-icon="a">▼</span>
+							<span class="${styles['t-icon']}" data-icon="b">▲</span>
+						</span>
 					</button>
 					<button class="${styles.controlButton} ${styles.stopButton}" title="${this.#i18n.t('ui.panel.close')}">
-						X
+						<span class="${styles['t-icon-swap']}" data-state="b">
+							<span class="${styles['t-icon']}" data-icon="a">■</span>
+							<span class="${styles['t-icon']}" data-icon="b">X</span>
+						</span>
 					</button>
 				</div>
 			</div>
@@ -571,13 +581,13 @@ export class Panel {
 	#expand(): void {
 		this.#isExpanded = true
 		this.wrapper.classList.add(styles.expanded)
-		this.#expandButton.textContent = '▲'
+		this.#expandIconSwap.setAttribute('data-state', 'b')
 	}
 
 	#collapse(): void {
 		this.#isExpanded = false
 		this.wrapper.classList.remove(styles.expanded)
-		this.#expandButton.textContent = '▼'
+		this.#expandIconSwap.setAttribute('data-state', 'a')
 	}
 
 	/**
