@@ -102,6 +102,58 @@ const zhCN = {
 	},
 } as const
 
+// Japanese translations (must match the structure of enUS)
+const jaJP = {
+	ui: {
+		panel: {
+			ready: '準備完了',
+			thinking: '思考中...',
+			taskInput: '新しいタスクを入力し、手順を詳しく記述して Enter で送信',
+			userAnswerPrompt: '上の質問に回答し、Enter で送信してください',
+			taskTerminated: 'タスクが中断されました',
+			taskCompleted: 'タスク完了',
+			userAnswer: 'ユーザーの回答: {{input}}',
+			question: '質問: {{question}}',
+			waitingPlaceholder: 'タスクの開始を待っています...',
+			stop: '停止',
+			close: '閉じる',
+			expand: '履歴を展開',
+			collapse: '履歴を折りたたむ',
+			step: 'ステップ {{number}}',
+			voiceStart: '音声入力',
+			voiceStop: '録音を停止',
+			voiceListening: '聞き取り中...',
+			voiceDenied: 'マイクの使用が許可されていません',
+		},
+		tools: {
+			clicking: '要素 [{{index}}] をクリック中...',
+			inputting: '要素 [{{index}}] にテキストを入力中...',
+			selecting: 'オプション "{{text}}" を選択中...',
+			scrolling: 'ページをスクロール中...',
+			waiting: '{{seconds}} 秒待機中...',
+			askingUser: 'ユーザーに質問中...',
+			done: 'タスク終了',
+			clicked: '🖱️ 要素 [{{index}}] をクリックしました',
+			inputted: '⌨️ テキスト "{{text}}" を入力しました',
+			selected: '☑️ オプション "{{text}}" を選択しました',
+			scrolled: '🛞 ページをスクロールしました',
+			waited: '⌛️ 待機完了',
+			executing: '{{toolName}} を実行中...',
+			resultSuccess: '成功',
+			resultFailure: '失敗',
+			resultError: 'エラー',
+		},
+		errors: {
+			elementNotFound: 'インデックス {{index}} のインタラクティブ要素が見つかりません',
+			taskRequired: 'タスクの説明を入力してください',
+			executionFailed: 'タスクの実行に失敗しました',
+			notInputElement: '要素は入力欄またはテキストエリアではありません',
+			notSelectElement: '要素はセレクトボックスではありません',
+			optionNotFound: 'オプション "{{text}}" が見つかりません',
+		},
+	},
+} as const
+
 // Type definitions generated from English base structure (but with string values)
 type DeepStringify<T> = {
 	[K in keyof T]: T[K] extends string ? string : T[K] extends object ? DeepStringify<T[K]> : T[K]
@@ -125,6 +177,7 @@ export type TranslationParams = Record<string, string | number>
 export const locales = {
 	'en-US': enUS,
 	'zh-CN': zhCN,
+	'ja-JP': jaJP,
 } as const
 
 export type SupportedLanguage = keyof typeof locales

@@ -129,4 +129,13 @@ describe('Panel voice input wiring', () => {
 
 		expect(abortSpy).toHaveBeenCalled()
 	})
+
+	it('recognizes Japanese when the panel language is ja-JP', () => {
+		const panel = new Panel(new FakeAgent(), { language: 'ja-JP', voiceInput: true })
+		const micButton = panel.wrapper.querySelector<HTMLButtonElement>('button[title="音声入力"]')!
+
+		micButton.click()
+
+		expect(FakeSpeechRecognition.instances[0].lang).toBe('ja-JP')
+	})
 })
