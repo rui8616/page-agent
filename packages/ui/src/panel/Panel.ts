@@ -390,7 +390,8 @@ export class Panel {
 		this.#taskInput.value = ''
 		this.#basePlaceholder = placeholder || this.#i18n.t('ui.panel.taskInput')
 		this.#taskInput.placeholder = this.#basePlaceholder
-		this.#inputSection.classList.remove(styles.hidden)
+		this.#inputSection.setAttribute('data-open', 'true')
+		this.#inputSection.removeAttribute('inert')
 		// Focus on input field
 		setTimeout(() => {
 			this.#taskInput.focus()
@@ -401,7 +402,8 @@ export class Panel {
 	 * Hide input area
 	 */
 	#hideInputArea(): void {
-		this.#inputSection.classList.add(styles.hidden)
+		this.#inputSection.setAttribute('data-open', 'false')
+		this.#inputSection.setAttribute('inert', '')
 		this.#speechInput?.stop()
 	}
 
@@ -510,7 +512,7 @@ export class Panel {
 					</button>
 				</div>
 			</div>
-			<div class="${styles.inputSectionWrapper} ${styles.hidden}">
+			<div class="${styles.inputSectionWrapper} ${styles['t-panel-slide']}" data-open="false" inert>
 				<div class="${styles.inputSection}">
 					<input
 						type="text"
