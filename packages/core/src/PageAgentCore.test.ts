@@ -363,3 +363,19 @@ describe.concurrent('PageAgentCore lifecycle', () => {
 		})
 	})
 })
+
+describe('system prompt working language', () => {
+	it('sets Japanese as the working language for ja-JP', async () => {
+		const fetchMock = createFetchMock()
+		fetchMock.mockResolvedValueOnce(doneResponse('done'))
+		const agent = createAgent(fetchMock, {
+			language: 'ja-JP',
+			customSystemPrompt: undefined,
+		})
+
+		await agent.execute('task')
+
+		const body = fetchMock.mock.calls[0][1]?.body as string
+		expect(body).toContain('Default working language: **日本語**')
+	})
+})

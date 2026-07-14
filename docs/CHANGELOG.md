@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- **Voice input (fork-only)** - Added a microphone button to the panel that dictates tasks and `ask_user` answers via the Web Speech API. Opt-in via the `voiceInput` panel config; silently disabled on unsupported browsers (e.g. Firefox). Not upstreamed - core maintainers prefer this stay in community forks, see [discussion #293](https://github.com/alibaba/page-agent/discussions/293).
+- **Japanese language support (fork-only)** - Added ja-JP panel UI translations and agent working language. Voice input follows the panel language, so `language: 'ja-JP'` alone enables Japanese dictation.
+
 ## [1.12.0] - 2026-07-09
 
 - **Stateless extension tab sync** - TabsController pulls tab state on demand instead of long-lived ports, so the MV3 service worker stays stateless and survives idle kills without stalling the side panel.

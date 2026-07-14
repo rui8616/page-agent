@@ -32,9 +32,10 @@ if (autoInit) {
 			const model = url.searchParams.get('model') || DEMO_MODEL
 			const baseURL = url.searchParams.get('baseURL') || DEMO_BASE_URL
 			const apiKey = url.searchParams.get('apiKey') || DEMO_API_KEY
-			const language = (url.searchParams.get('lang') as 'zh-CN' | 'en-US') || 'zh-CN'
+			const language = (url.searchParams.get('lang') as 'zh-CN' | 'en-US' | 'ja-JP') || 'zh-CN'
 			showPanel = ((url.searchParams.get('showPanel') as 'true' | 'false') || 'true') === 'true'
-			config = { model, baseURL, apiKey, language }
+			const voiceInput = url.searchParams.get('voiceInput') === 'true'
+			config = { model, baseURL, apiKey, language, voiceInput }
 		} else {
 			console.log('🚀 page-agent.js no current script detected, using default demo config')
 			config = {

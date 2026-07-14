@@ -1,5 +1,6 @@
 import { I18n, type SupportedLanguage } from '../i18n'
 import { truncate } from '../utils'
+import { SpeechInput, type SpeechInputState, isSpeechInputSupported } from './SpeechInput'
 import { createCard, createReflectionLines } from './cards'
 import type { AgentActivity, PanelAgentAdapter } from './types'
 
@@ -15,6 +16,14 @@ export interface PanelConfig {
 	 * @default true
 	 */
 	promptForNextTask?: boolean
+	/**
+	 * Enable voice input (Web Speech API) in the panel.
+	 * `true` uses the panel UI language for recognition;
+	 * pass `{ lang: 'ja-JP' }` (any BCP-47 tag) to override.
+	 * Silently disabled on unsupported browsers (e.g. Firefox).
+	 * @default false
+	 */
+	voiceInput?: boolean | { lang?: string }
 }
 
 /**
@@ -36,6 +45,7 @@ export class Panel {
 	#actionButton: HTMLElement
 	#inputSection: HTMLElement
 	#taskInput: HTMLInputElement
+	#micButton: HTMLElement | null
 
 	#agent: PanelAgentAdapter
 	#config: PanelConfig
@@ -46,6 +56,10 @@ export class Panel {
 	#headerUpdateTimer: ReturnType<typeof setInterval> | null = null
 	#pendingHeaderText: string | null = null
 	#isAnimating = false
+	#speechInput: SpeechInput | null = null
+	#voiceState: SpeechInputState = 'idle'
+	/** Placeholder set by #showInputArea(), restored after a transient voice status message */
+	#basePlaceholder = ''
 
 	// Event handlers (bound for removal)
 	#onStatusChange = () => this.#handleStatusChange()
@@ -79,6 +93,20 @@ export class Panel {
 		this.#actionButton = this.#wrapper.querySelector(`.${styles.stopButton}`)!
 		this.#inputSection = this.#wrapper.querySelector(`.${styles.inputSectionWrapper}`)!
 		this.#taskInput = this.#wrapper.querySelector(`.${styles.taskInput}`)!
+		this.#micButton = this.#wrapper.querySelector(`.${styles.micButton}`)
+
+		if (this.#micButton) {
+			this.#speechInput = new SpeechInput(this.#resolveVoiceInputLang(), {
+				onInterim: (text) => {
+					this.#taskInput.value = text
+				},
+				onFinal: (text) => {
+					this.#taskInput.value = text
+					this.#taskInput.focus()
+				},
+				onStateChange: (state) => this.#handleVoiceStateChange(state),
+			})
+		}
 
 		// Listen to agent events
 		this.#agent.addEventListener('statuschange', this.#onStatusChange)
@@ -269,6 +297,7 @@ export class Panel {
 		// Clean up UI
 		this.#isWaitingForUserAnswer = false
 		this.#stopHeaderUpdateLoop()
+		this.#speechInput?.dispose()
 		this.wrapper.remove()
 	}
 
@@ -348,7 +377,8 @@ export class Panel {
 	#showInputArea(placeholder?: string): void {
 		// Clear input field
 		this.#taskInput.value = ''
-		this.#taskInput.placeholder = placeholder || this.#i18n.t('ui.panel.taskInput')
+		this.#basePlaceholder = placeholder || this.#i18n.t('ui.panel.taskInput')
+		this.#taskInput.placeholder = this.#basePlaceholder
 		this.#inputSection.classList.remove(styles.hidden)
 		// Focus on input field
 		setTimeout(() => {
@@ -361,6 +391,7 @@ export class Panel {
 	 */
 	#hideInputArea(): void {
 		this.#inputSection.classList.add(styles.hidden)
+		this.#speechInput?.stop()
 	}
 
 	/**
@@ -386,8 +417,50 @@ export class Panel {
 		return false
 	}
 
+	#isVoiceInputEnabled(): boolean {
+		return Boolean(this.#config.voiceInput) && isSpeechInputSupported()
+	}
+
+	#resolveVoiceInputLang(): string {
+		const voiceInput = this.#config.voiceInput
+		const override = typeof voiceInput === 'object' ? voiceInput.lang : undefined
+		return override ?? this.#config.language ?? 'en-US'
+	}
+
+	#toggleVoiceInput(): void {
+		if (this.#voiceState === 'listening') {
+			this.#speechInput?.stop()
+		} else {
+			this.#speechInput?.start()
+		}
+	}
+
+	#handleVoiceStateChange(state: SpeechInputState): void {
+		this.#voiceState = state
+		if (!this.#micButton) return
+
+		this.#micButton.classList.toggle(styles.micListening, state === 'listening')
+
+		if (state === 'listening') {
+			this.#micButton.title = this.#i18n.t('ui.panel.voiceStop')
+			this.#taskInput.placeholder = this.#i18n.t('ui.panel.voiceListening')
+		} else if (state === 'denied') {
+			this.#micButton.title = this.#i18n.t('ui.panel.voiceDenied')
+			this.#taskInput.placeholder = this.#i18n.t('ui.panel.voiceDenied')
+		} else {
+			this.#micButton.title = this.#i18n.t('ui.panel.voiceStart')
+			if (!this.#taskInput.value) {
+				this.#taskInput.placeholder = this.#basePlaceholder
+			}
+		}
+	}
+
 	#createWrapper(): HTMLElement {
 		const taskInputMaxLength = 1000
+		const voiceInputEnabled = this.#isVoiceInputEnabled()
+		const micButtonHTML = voiceInputEnabled
+			? `<button type="button" class="${styles.micButton}" title="${this.#i18n.t('ui.panel.voiceStart')}">🎤</button>`
+			: ''
 		const wrapper = document.createElement('div')
 		wrapper.id = 'page-agent-runtime_agent-panel'
 		wrapper.className = styles.wrapper
@@ -422,11 +495,12 @@ export class Panel {
 			</div>
 			<div class="${styles.inputSectionWrapper} ${styles.hidden}">
 				<div class="${styles.inputSection}">
-					<input 
-						type="text" 
-						class="${styles.taskInput}" 
+					<input
+						type="text"
+						class="${styles.taskInput}"
 						maxlength="${taskInputMaxLength}"
 					/>
+					${micButtonHTML}
 				</div>
 			</div>
 		`
@@ -465,6 +539,12 @@ export class Panel {
 				e.preventDefault()
 				this.#submitTask()
 			}
+		})
+
+		// Mic button: toggle voice input listening
+		this.#micButton?.addEventListener('click', (e) => {
+			e.stopPropagation()
+			this.#toggleVoiceInput()
 		})
 
 		// Prevent input area click event bubbling
